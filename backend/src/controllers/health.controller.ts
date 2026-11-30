@@ -1,5 +1,6 @@
 import type { Request,Response } from "express";
 import {prisma} from "../config/prisma.js";
+import { timeStamp } from "console";
 
 export const  getHealth = async(
     req:Request,
@@ -9,7 +10,17 @@ export const  getHealth = async(
         await prisma.$queryRaw`SELECT 1`;
         res.status(200).json({
             success:true,
-            messsage:""
+            message:"EHR API and database are healthy",
+            database: "connected",
+            timeStamp:new Date().toISOString(),
         })
+    }catch(error){
+        res.status(503).json({
+            success:false,
+            message:"Database connection failed",
+            database: "disconnected",
+            timeStamp:new Date().toISOString(),
+        });
     }
-}
+};
+
