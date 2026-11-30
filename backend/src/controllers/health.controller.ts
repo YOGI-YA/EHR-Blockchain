@@ -1,13 +1,15 @@
 import type { Request,Response } from "express";
+import {prisma} from "../config/prisma.js";
 
-export const getHealth =  (
-
-    req: Request,
-    res: Response,
-): void => {
-    res.status(200).json({
-        success:true,
-        message:"EHR Api is healthy",
-        timestamp:new Date().toISOString()
-    });
+export const  getHealth = async(
+    req:Request,
+    res:Response
+): Promise<void> => {
+    try {
+        await prisma.$queryRaw`SELECT 1`;
+        res.status(200).json({
+            success:true,
+            messsage:""
+        })
+    }
 }
