@@ -15,6 +15,7 @@ export const errorMiddleware = (
         success: false,
         message: error.message,
         errorCode: error.errorCode ?? "INTERNAL_SERVER_ERROR",
+        ...(error.details !==undefined ? { details:error.details}:{}),
         timestamp: new Date().toISOString(),
 
     })
