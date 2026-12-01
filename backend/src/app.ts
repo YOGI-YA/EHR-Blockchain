@@ -14,10 +14,10 @@ app.get("/",(req,res) =>{
 app.use("/api",healthRouter);
 
 app.use((req,res,next) => {
-    next(new ApiError(404,"Route not found"));
+    next(new ApiError(404,"Route not found","ROUTE_NOT_FOUND"));
 });
 
-
+    
 app.use(errorMiddleware);
 
 export default app;

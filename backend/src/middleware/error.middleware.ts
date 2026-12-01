@@ -1,6 +1,5 @@
 import type { Request,Response,NextFunction} from "express";
 import {ApiError} from "../utils/ApiError.js";
-import { timeStamp } from "console";
 
 export const errorMiddleware = (
     err: unknown,
@@ -16,7 +15,7 @@ export const errorMiddleware = (
         success: false,
         message: error.message,
         errorCode: error.errorCode ?? "INTERNAL_SERVER_ERROR",
-        timeStamp: new Date().toISOString(),
+        timestamp: new Date().toISOString(),
 
     })
 }
