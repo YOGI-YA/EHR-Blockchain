@@ -1,40 +1,100 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ShieldCheck } from "lucide-react";
+import { getDashboardPath, useAuth } from "@/hooks/useAuth";
+import { ApiClientError } from "@/lib/api";
 
 export default function RegisterPage() {
+  const { user, loading, registerPatient } = useAuth();
+  const router = useRouter();
+
+  const [fullName, setFullName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!loading && user) {
+      router.replace(getDashboardPath(user.role));
+    }
+  }, [loading, router, user]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSubmitting(true);
+    setError(null);
+    try {
+      await registerPatient(fullName, email, password);
+      router.push("/patient/dashboard");
+    } catch (err) {
+      if (err instanceof ApiClientError) {
+        const fieldMessages = err.details
+          ?.map((d) => d.message)
+          .filter(Boolean)
+          .join(" · ");
+        setError(fieldMessages || err.message);
+      } else {
+        setError("Unable to register account. Please try again.");
+      }
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-300 px-4 py-8">
-      <div className="w-full max-w-md rounded-2xl bg-white/29 p-8 shadow-lg">
+    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <div className="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-xs">
         <div className="mb-8 text-center">
-          <h1 className="text-3xl font-bold text-slate-900">
-            Create Account
+          <Link
+            href="/"
+            className="mx-auto mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white"
+          >
+            <ShieldCheck className="h-5 w-5" />
+          </Link>
+          <h1 className="text-2xl font-semibold text-slate-900">
+            Patient Registration
           </h1>
-          <p className="mt-2 text-sm text-slate-500">
-            Join our secure health records platform
+          <p className="mt-1.5 text-sm text-slate-500">
+            Create your encrypted personal health record vault. Doctor and
+            hospital accounts are provisioned by administrators.
           </p>
         </div>
 
-        <form className="space-y-5">
+        {error && (
+          <div className="mb-5 rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label
-              htmlFor="name"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              htmlFor="fullName"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
               Full Name
             </label>
             <input
               type="text"
-              id="name"
-              name="name"
-              placeholder="Enter your full name"
+              id="fullName"
+              name="fullName"
               required
-              className="w-full rounded-lg border text-black border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              minLength={2}
+              value={fullName}
+              onChange={(e) => setFullName(e.target.value)}
+              placeholder="Aarav Sharma"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             />
           </div>
 
           <div>
             <label
               htmlFor="email"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
               Email Address
             </label>
@@ -42,16 +102,19 @@ export default function RegisterPage() {
               type="email"
               id="email"
               name="email"
-              placeholder="you@example.com"
               required
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              autoComplete="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="patient@example.com"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="mb-2 block text-sm font-medium text-slate-700"
+              className="mb-1.5 block text-sm font-medium text-slate-700"
             >
               Password
             </label>
@@ -59,44 +122,30 @@ export default function RegisterPage() {
               type="password"
               id="password"
               name="password"
-              placeholder="Create a password"
               required
               minLength={8}
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 text-black outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="Min 8 chars, upper, lower, number, symbol"
+              className="w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none focus:border-teal-600 focus:ring-2 focus:ring-teal-100"
             />
-          </div>
-
-          <div>
-            <label
-              htmlFor="role"
-              className="mb-2 block text-sm font-medium text-slate-700"
-            >
-              Account Type
-            </label>
-            <select
-              id="role"
-              name="role"
-              defaultValue="PATIENT"
-              className="w-full rounded-lg border border-slate-300 bg-white/29 text-black px-4 py-3 outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
-            >
-              <option value="PATIENT">Patient</option>
-              <option value="DOCTOR">Doctor (verification required)</option>
-            </select>
           </div>
 
           <button
             type="submit"
-            className="w-full rounded-lg bg-blue-600 py-3 font-semibold text-white transition hover:bg-blue-700"
+            disabled={submitting}
+            className="w-full rounded-lg bg-teal-700 py-2.5 text-sm font-medium text-white transition hover:bg-teal-800 disabled:opacity-50"
           >
-            Create Account
+            {submitting ? "Creating Patient Account..." : "Create Account"}
           </button>
         </form>
 
         <p className="mt-6 text-center text-sm text-slate-600">
-          Already have an account?{" "}
+          Already registered?{" "}
           <Link
             href="/login"
-            className="font-semibold text-blue-600 hover:underline"
+            className="font-medium text-teal-700 hover:underline"
           >
             Sign in
           </Link>
