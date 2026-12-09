@@ -1,6 +1,5 @@
-import type { Request,Response } from "express";
-import {prisma} from "../config/prisma.js";
-import { timeStamp } from "console";
+import type { Request, Response } from "express";
+import { prisma } from "../config/prisma.js";
 
 export const  getHealth = async(
     req:Request,
